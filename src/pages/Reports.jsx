@@ -1,0 +1,11 @@
+import {useState} from 'react';import {useApp} from '../context/AppContext.jsx';import {scope} from './Certificates.jsx';import {verdict,toCSV,download} from '../utils/helpers.js';import {Empty} from '../components/UI.jsx';
+const T={issuance:'Certificate issuance',verification:'Verification activity',expired:'Expired certificates',revoked:'Revoked certificates',institution:'Institution-wise'};
+export default function Reports(){const{db,user,toast}=useApp();const[t,setT]=useState('issuance');const certs=scope(db,user);
+ let head=[],rows=[];if(t==='issuance'){head=['Cert ID','Student','Institution','Course','Issue date','Status'];rows=certs.map(c=>[c.certNo,c.student,c.institution,c.course,c.issue,c.status])}
+ if(t==='verification'){head=['Time','Query','Result','By'];rows=db.verifs.map(v=>[new Date(v.time).toLocaleString(),v.query,v.result,v.by])}
+ if(t==='expired'){head=['Cert ID','Student','Institution','Expiry'];rows=certs.filter(c=>verdict(c).k==='expired').map(c=>[c.certNo,c.student,c.institution,c.expiry])}
+ if(t==='revoked'){head=['Cert ID','Student','Institution','Course'];rows=certs.filter(c=>c.status==='Revoked').map(c=>[c.certNo,c.student,c.institution,c.course])}
+ if(t==='institution'){head=['Institution','Total','Valid','Expired','Revoked','Pending'];rows=[...new Set(certs.map(c=>c.institution))].map(n=>{const x=certs.filter(c=>c.institution===n),k=y=>x.filter(c=>verdict(c).k===y).length;return[n,x.length,k('valid'),k('expired'),k('revoked'),k('pending')]})}
+ return <><div className="row between wrap"><h2>Reports</h2><div className="row"><button className="btn" onClick={()=>{download(`${t}-report.csv`,toCSV([head,...rows]));toast('CSV downloaded')}}>Download CSV</button><button className="btn primary" onClick={()=>window.print()}>Print</button></div></div>
+ <div className="card filters noprint">{Object.entries(T).map(([k,l])=><button key={k} className={'btn '+(t===k?'primary':'ghost')} onClick={()=>setT(k)}>{l}</button>)}</div>
+ <div className="card tw"><h3>{T[t]} ({rows.length})</h3>{rows.length?<table><thead><tr>{head.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table>:<Empty text="No data" sub="Nothing to report for this category yet."/>}</div></>}

@@ -1,0 +1,13 @@
+import {useEffect,useRef} from 'react';import QRCode from 'qrcode';import {useApp} from '../context/AppContext.jsx';
+export const Toasts=()=>{const{toasts}=useApp();return <div className="toasts">{toasts.map(t=><div key={t.id} className={'toast '+t.type}>{t.msg}</div>)}</div>};
+export const Modal=({title,onClose,children,wide})=><div className="overlay" onClick={onClose}><div className={'modal'+(wide?' wide':'')} onClick={e=>e.stopPropagation()}><div className="mh"><h3>{title}</h3><button className="btn ghost" onClick={onClose} aria-label="Close">✕</button></div>{children}</div></div>;
+export const Confirm=({msg,onYes,onNo})=><Modal title="Please confirm" onClose={onNo}><p>{msg}</p><div className="row end"><button className="btn ghost" onClick={onNo}>Cancel</button><button className="btn danger" onClick={onYes}>Confirm</button></div></Modal>;
+export const Badge=({k,children})=><span className={'badge '+k}><i className="dot"/>{children}</span>;
+export const Empty=({text,sub})=><div className="empty"><div className="ico">📭</div><b>{text}</b><p>{sub}</p></div>;
+export const Skeleton=()=><div className="skel">{[1,2,3,4].map(i=><div key={i} className="sk"/>)}</div>;
+export const Field=({label,error,children})=><label className="field"><span>{label}</span>{children}{error&&<em className="err">{error}</em>}</label>;
+export const verifyUrl=v=>`${location.origin}${location.pathname}#/verify?id=${encodeURIComponent(v)}`;
+export const QR=({value,size=140})=>{const r=useRef();useEffect(()=>{QRCode.toCanvas(r.current,value,{width:size,margin:1,color:{dark:'#0a2a5e'}}).catch(()=>{})},[value,size]);return <canvas ref={r} className="qr"/>};
+export const dlQR=async(value,name)=>{const u=await QRCode.toDataURL(value,{width:400,margin:2});const a=document.createElement('a');a.href=u;a.download=name+'.png';a.click()};
+export const CertPreview=({c,logo})=><div className={'cert '+(c.template||'classic')}><div className="cin">{logo&&<img src={logo} alt="logo" height="48"/>}<small>{c.institution}</small><h2>Certificate of Completion</h2><p>This certifies that</p><div className="cname">{c.student}</div><p>has successfully completed</p><h3>{c.course}</h3><p className="sm">Issued {c.issue}{c.expiry&&` · Expires ${c.expiry}`}</p>
+<div className="sig"><span>{c.sigImg&&<img src={c.sigImg} alt="signature" height="28"/>}<br/>{c.s1Name||'—'}<br/><small>{c.s1Title||'Director'}</small></span><QR value={verifyUrl(c.verifyNo)} size={70}/><span>{c.s2Name||'—'}<br/><small>{c.s2Title||'Registrar'}</small></span></div><p className="sm">No. {c.certNo} · {c.verifyNo}</p><p className="demo">DEMO – locally simulated, not cryptographically verified</p></div></div>;

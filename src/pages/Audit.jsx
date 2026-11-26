@@ -1,0 +1,5 @@
+import {useState} from 'react';import {useApp} from '../context/AppContext.jsx';import {Empty,Confirm} from '../components/UI.jsx';
+export default function Audit(){const{db,setDb,toast}=useApp();const[q,setQ]=useState('');const[c,setC]=useState(false);const l=db.logs.filter(x=>(x.user+x.action+x.detail).toLowerCase().includes(q.toLowerCase()));
+ return <><div className="row between"><h2>Audit logs</h2><button className="btn danger" onClick={()=>setC(true)}>Clear logs</button></div><div className="card filters"><input placeholder="Filter logs…" value={q} onChange={e=>setQ(e.target.value)}/></div>
+ <div className="card tw">{l.length?<table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>{l.map(x=><tr key={x.id}><td>{new Date(x.time).toLocaleString()}</td><td>{x.user}</td><td>{x.action}</td><td>{x.detail}</td></tr>)}</tbody></table>:<Empty text="No log entries" sub="Actions will be recorded here."/>}</div>
+ {c&&<Confirm msg="Clear all audit logs?" onNo={()=>setC(false)} onYes={()=>{setDb(d=>({...d,logs:[]}));toast('Logs cleared');setC(false)}}/>}</>}
